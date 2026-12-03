@@ -1,0 +1,26 @@
+require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
+const express = require('express');
+const cors = require('cors');
+const prisma = require('./lib/prisma');
+const propertyRoutes = require('./routes/properties');
+const favoriteRoutes = require('./routes/favorites');
+const authRoutes = require('./routes/auth');
+
+const app = express();
+const allowedOrigins = ['http://localhost:5000','http://127.0.0.1:5500', process.env.FRONTEND_URL].filter(Boolean);
+app.use(cors({ origin: (o, cb) => (!o || allowedOrigins.includes(o)) ? cb(null,true) : cb(new Error('CORS')), credentials: true }));
+app.use(express.json({ limit: '10mb' }));
+
+app.get('/health', (req,res)=>res.json({status:'ok'}));
+app.get('/health/db', async (req,res) => {
+  try { await prisma.$queryRaw`SELECT 1`; res.json({status:'ok',db:'connected'}); }
+  catch(e){ res.status(500).json({status:'error',message:e.message}); }
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/properties', propertyRoutes);
+app.use('/api/favorites', favoriteRoutes);
+app.use((err,req,res,next)=>{ console.error(err); res.status(500).json({message:err.message}); });
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT,'0.0.0.0', ()=>console.log(`API on ${PORT}`));
