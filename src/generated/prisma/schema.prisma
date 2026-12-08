@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String     @id
+  email      String     @unique
+  name       String?
+  createdAt  DateTime   @default(now())
+  properties Property[]
+  favorites  Favorite[]
+}
+
+model Property {
+  id          String     @id @default(uuid())
+  ownerId     String?
+  owner       User?      @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  price       Decimal    @db.Decimal(12, 2)
+  beds        Int?
+  baths       Int?
+  sqft        Int?
+  location    String?
+  imageKey    String?
+  createdAt   DateTime   @default(now())
+  favorites   Favorite[]
+}
+
+model Favorite {
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([userId, propertyId])
+}
