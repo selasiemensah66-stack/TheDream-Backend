@@ -11,7 +11,8 @@ const allowedOrigins = [
   'http://localhost:5000',
   'http://127.0.0.1:5500',
   'http://localhost:5500',
-  'https://the-dream.amplify.app'
+  'https://the-dream.amplify.app',
+  'https://th-a78b73a1684c429b8fbe8678eb78102d.ecs.us-east-1.on.aws' // <-- Your ECS URL
 ];
 
 app.use(cors({
