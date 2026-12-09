@@ -7,8 +7,24 @@ const favoriteRoutes = require('./routes/favorites');
 const authRoutes = require('./routes/auth');
 
 const app = express();
-const allowedOrigins = ['http://localhost:5000','http://127.0.0.1:5500', process.env.FRONTEND_URL].filter(Boolean);
-app.use(cors({ origin: (o, cb) => (!o || allowedOrigins.includes(o)) ? cb(null,true) : cb(new Error('CORS')), credentials: true }));
+const allowedOrigins = [
+  'http://localhost:5000',
+  'http://127.0.0.1:5500',
+  'http://localhost:5500',
+  'https://the-dream.amplify.app'
+];
+
+app.use(cors({
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    console.error('Blocked by CORS:', origin);
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '10mb' }));
 
 app.get('/health', (req,res)=>res.json({status:'ok'}));
